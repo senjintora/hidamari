@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ひだまりねこにわ - 放置＆箱庭ねこコレクション</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🐾</span>
+        <div>
+          <h1 class="brand-title">ひだまりねこにわ</h1>
+          <p class="brand-sub" id="garden-theme-label">テーマ：ひだまり縁側</p>
+        </div>
+      </div>
+
+      <div class="status-pills">
+        <div class="pill coin-pill" title="にぼしコイン">
+          <span class="pill-icon">🐟</span>
+          <span id="coin-count">0</span>
+          <span id="multiplier-badge" class="multiplier-badge hidden">×2</span>
+        </div>
+        <div class="pill zukan-pill" title="出会った猫">
+          <span class="pill-icon">📖</span>
+          <span id="discovered-count">0/0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="main-area">
+      <!-- タブ1: お庭（箱庭） -->
+      <section id="view-garden" class="view active">
+        <!-- お庭ステージ -->
+        <div id="garden-stage" class="garden-stage theme-engawa">
+          <div class="stage-decor-layer">
+            <div class="sunbeam"></div>
+            <div class="garden-sky-ornament" id="sky-ornament"></div>
+          </div>
+
+          <!-- 上部ステータスバー（ごはん・経過・回収） -->
+          <div class="stage-hud">
+            <button id="food-bowl-btn" class="food-hud-card" type="button">
+              <span class="food-emoji" id="food-emoji">🥣</span>
+              <div class="food-meta">
+                <strong id="food-name">ごはんが空です</strong>
+                <small id="food-timer">タップして補充</small>
+              </div>
+            </button>
+
+            <div class="stage-hud-actions">
+              <button id="theme-switch-btn" class="mini-hud-btn" type="button" title="背景テーマ切替">
+                🎨 背景
+              </button>
+              <button id="collect-all-btn" class="collect-btn hidden" type="button">
+                ✨ お礼を回収 (<span id="pending-reward-total">0</span>🐟)
+              </button>
+            </div>
+          </div>
+
+          <!-- グッズ＆猫の配置スポット -->
+          <div id="spots-grid" class="spots-grid"></div>
+
+          <!-- 遊びに来ているメッセージバナー -->
+          <div id="garden-toast" class="garden-toast hidden"></div>
+        </div>
+
+        <!-- テスト・放置確認バー（プロトタイプ用） -->
+        <div class="sim-toolbar">
+          <span class="sim-label">⏱ プロトタイプ動作確認：</span>
+          <button class="sim-btn" data-advance-mins="15" type="button">+15分進める</button>
+          <button class="sim-btn" data-advance-mins="60" type="button">+1時間進める</button>
+          <button class="sim-btn" data-advance-mins="180" type="button">+3時間進める</button>
+          <button id="sim-ad-bonus-btn" class="sim-btn ad-sim-btn" type="button">🎬 広告視聴デモ(+40🐟)</button>
+          <button id="reset-save-btn" class="sim-btn danger-sim-btn" type="button">初期化</button>
+        </div>
+
+        <!-- 最近の来訪ログ -->
+        <div class="recent-log-card">
+          <div class="section-head">
+            <h2>お庭のようす</h2>
+            <span id="last-visit-text" class="muted-text">今さっき更新</span>
+          </div>
+          <ul id="event-log-list" class="event-log-list"></ul>
+        </div>
+      </section>
+
+      <!-- タブ2: ショップ＆プレミアム -->
+      <section id="view-shop" class="view">
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" data-shop-tab="items" type="button">🧶 グッズ・ごはん</button>
+          <button class="sub-tab-btn" data-shop-tab="premium" type="button">👑 プレミアム（課金要素）</button>
+        </div>
+
+        <div id="shop-items-panel" class="shop-panel active">
+          <div class="shop-section">
+            <h3>ごはん（置くと猫が遊びに来ます）</h3>
+            <div id="shop-food-list" class="card-grid"></div>
+          </div>
+          <div class="shop-section">
+            <h3>お庭のグッズ（置くとお気に入りの猫が来ます）</h3>
+            <div id="shop-goodies-list" class="card-grid"></div>
+          </div>
+        </div>
+
+        <div id="shop-premium-panel" class="shop-panel">
+          <div class="premium-notice">
+            <strong>💡 課金設計プロトタイプ（デモ）</strong>
+            <p>実際の決済は行われず、ボタンを押すと課金後の状態をすぐに体験できます。右上のリセットで未購入状態に戻せます。</p>
+            <button id="reset-premium-btn" class="ghost-btn" type="button">課金状態をリセット</button>
+          </div>
+          <div id="premium-offers-list" class="premium-grid"></div>
+        </div>
+      </section>
+
+      <!-- タブ3: ねこ図鑑 -->
+      <section id="view-zukan" class="view">
+        <div class="zukan-header">
+          <div>
+            <h2>ねこ図鑑</h2>
+            <p class="muted-text">猫をタップすると、好きな名前にいつでも変更できます。</p>
+          </div>
+          <div class="filter-pills">
+            <button class="filter-btn active" data-zukan-filter="all" type="button">すべて</button>
+            <button class="filter-btn" data-zukan-filter="discovered" type="button">出会った猫</button>
+            <button class="filter-btn" data-zukan-filter="rare" type="button">レア</button>
+          </div>
+        </div>
+        <div id="zukan-grid" class="zukan-grid"></div>
+      </section>
+    </main>
+
+    <!-- 下部ナビゲーション -->
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button class="nav-btn active" data-view="garden" type="button">
+        <span class="nav-icon">🏡</span>
+        <span>お庭</span>
+      </button>
+      <button class="nav-btn" data-view="shop" type="button">
+        <span class="nav-icon">🛍️</span>
+        <span>ショップ</span>
+      </button>
+      <button class="nav-btn" data-view="zukan" type="button">
+        <span class="nav-icon">📖</span>
+        <span>図鑑</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- モーダル1: スポットにグッズを配置 -->
+  <div id="spot-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="spot-modal-title">グッズを置く</h3>
+        <button class="modal-close" data-close-modal="spot-modal" type="button">✕</button>
+      </div>
+      <div id="spot-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- モーダル2: ごはん選択 -->
+  <div id="food-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>ごはんを置く</h3>
+        <button class="modal-close" data-close-modal="food-modal" type="button">✕</button>
+      </div>
+      <div id="food-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- モーダル3: 猫プロフィール＆名前変更 -->
+  <div id="cat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="cat-modal-title">ねこのプロフィール</h3>
+        <button class="modal-close" data-close-modal="cat-modal" type="button">✕</button>
+      </div>
+      <div id="cat-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- モーダル4: 課金確認デモ / 広告視聴デモ -->
+  <div id="checkout-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="checkout-modal-title">購入確認（デモ）</h3>
+        <button class="modal-close" data-close-modal="checkout-modal" type="button">✕</button>
+      </div>
+      <div id="checkout-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="src/data.js"></script>
+  <script src="src/catRenderer.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
